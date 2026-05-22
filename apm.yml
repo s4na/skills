@@ -1,0 +1,23 @@
+name: skills
+version: 0.1.0
+description: s4na's personal collection of Claude / APM agent skills.
+author: s4na
+license: MIT
+
+# Auto-discover primitives under .apm/ (skills, prompts, instructions, agents, hooks).
+includes: auto
+
+# Pin target harnesses if you want to scope deploys (left open for now).
+# targets:
+#   - claude
+#   - copilot
+#   - codex
+
+dependencies:
+  apm: []
+  mcp: []
+
+devDependencies:
+  apm: []
+
+scripts: {}

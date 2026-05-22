@@ -1,0 +1,13 @@
+# APM build artifacts
+build/
+*.tar.gz
+
+# APM-installed dependencies (this repo is a producer; consumers fetch from git)
+apm_modules/
+
+# macOS
+.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
