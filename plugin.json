@@ -1,9 +1,0 @@
-{
-  "name": "skills",
-  "version": "0.1.0",
-  "description": "s4na's personal collection of Claude / APM agent skills.",
-  "author": {
-    "name": "s4na"
-  },
-  "license": "MIT"
-}

@@ -34,10 +34,10 @@ If that comes back, the bundle is wired up correctly.
 
 ```
 .
-├── apm.yml                       # APM manifest (name, version, deps, includes)
-├── plugin.json                   # Claude Code plugin identifier
+├── apm.yml                       # APM manifest (single source of truth)
 ├── LICENSE                       # MIT
 ├── README.md
+├── .gitignore
 └── .apm/
     └── skills/
         └── <skill-name>/
@@ -70,7 +70,8 @@ picked up automatically, so adding a new skill only requires creating a new
 3. The `name` field MUST equal the directory name.
 4. The `description` should be imperative-verb-first ("Use when …") so the agent
    knows exactly when to invoke it.
-5. Bump `version` in both `apm.yml` and `plugin.json`, then tag the release.
+5. Bump `version` in `apm.yml`, then tag the release. `apm pack` synthesizes
+   `plugin.json` for consumers automatically.
 
 ## Releasing
 
