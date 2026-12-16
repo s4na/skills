@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Eval"
+  short_description: "Audit skill instructions and compare simulated decisions"
+  default_prompt: "Use $skill-eval to audit this skill and test how independent agents respond."
