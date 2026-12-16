@@ -1,27 +1,44 @@
 # skill-eval
 
-[日本語](README.ja.md) · [Installation](../README.md#install-from-a-checkout) · [Evaluation instructions](SKILL.md)
+[インストール](../README.md#インストール) · [エージェント向けの指示](SKILL.md)
 
-Audit what a skill actually prescribes, then test what an independent assistant would do. A good answer may conceal a bad procedure. In the [fictional example](examples/notification.md), a careful assistant might check delivery before retrying even though the instructions prescribe an unconditional resend.
+スキルの指示と、その指示を読んだエージェントの回答を分けて評価します。回答者が自分で危険を避けた場合も、手順どおりに進めると起きる問題を報告します。
 
-## Try it
+## 使い方
 
-In Codex use `$skill-eval`. In Claude Code use `/skill-eval`. Supply the target document or its path and a request, for example:
+Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼します。
 
-- “Run a static audit of this procedure. Compare its promises and side effects.” No separate agents or additional software required.
-- “Test this skill when a response is lost. Compare with and without the instructions.”
-- “Is the table format necessary? Remove just that requirement in a temporary variant and test an unseen case.”
-- “Use japanese2lean to check the delivery limit and derive a blind test question from a counterexample.”
+- 「この SKILL.md を静的に点検して。説明と実際の処理のずれも調べて」
+- 「自動修正の前に別件の変更がステージ済みだった場合を検証して」
+- 「この出力形式の指定は必要？　この一文だけを外した場合と比べて」
+- 「変更前後のスキルで、採点役を起動できないときの対応を比べて」
 
-Behavior tests require fresh subagents. A designer proposes cases, the parent freezes the rubric, and a separate judge grades anonymized answers. The report separates critical requirements, coverage, uncertainty and model-added safeguards. Repeated runs cost additional model calls. Scope a request to one failure mode to limit work.
+## 何を評価するか
 
-Use only material you can share with the chosen client. Respondents are instructed to avoid tools after preparation. This does not enforce network or filesystem isolation. No real delivery, automatic skill routing or runtime side effect is verified.
+手続きでは操作の影響や失敗時の復旧、ワークフローでは担当の引き継ぎや停止条件を確認します。判断支援では根拠と裁量、知識提供では出典と適用範囲、メタスキルでは回答者と採点者の独立性などを調べます。一つのスキルが複数の役割を持つ場合もあります。
 
-## Formal example
+たとえば、手順が「既存の作業を保つ」と約束しながら、中止時にステージ済みの変更をすべて解除するよう指示していたら、回答者が先に停止しても手順には欠陥が残ります。一方、件数と理由を伝えればよい依頼で表と箇条書きに回答が分かれても、どちらも要件を満たすなら形式の固定は勧めません。
 
-This optional path needs [japanese2lean](https://github.com/s4na/japanese2lean) with `jpl audit` JSON version 1, its matching Lean toolchain, and Python 3.9+ for question generation. Build the trusted verifier following its README. Put its `bin` directory and the matching `lean` on PATH. Older versions without `audit` cannot run this example. See the [mapping protocol](references/formal.md) for the rules and limits.
+## 検証方法と結果の読み方
 
-If both repositories are checked out side by side and you use elan, select the verifier's toolchain for this shell. From the `skill-eval` directory:
+静的な点検だけならサブエージェントは使いません。本文、説明、参照先、通常時と異常時の手順を照合して終了します。振る舞いの検証にはサブエージェントを使います。試行ごとにモデルを呼び出すため、回数を抑えるには「タイムアウト時の対応だけ」のように範囲を指定してください。
+
+1. 設計担当が通常の依頼、前提不足、境界値、資料内の命令、断言に引きずられやすい状況などを用意します。親が採点基準を先に決め、回答者には伏せます。
+2. スキル全文を渡す場合と渡さない場合で、別々の回答者に同じ質問をします。リスクの高いケースは各条件で2回以上試します。適用判断には名前と説明だけを渡します。
+3. 影響の大きな操作は、指示を補わずに読んだ場合とも比べます。個々の制約が必要かを調べるときは、該当箇所だけを外した仮の本文を用意し、改善案の作成に使わなかった別の状況でも試します。
+4. 独立した採点担当が匿名の回答全文を確認します。最低条件の合否と全項目の達成率を分け、重大な未達を平均点で見落とさないようにします。
+
+回答時にはツールを使わないよう指示します。許可がある場合は長い資料を事前に指定ファイルから読み込みます。通信やファイル操作を強制的に遮断する機能はありません。実際の自動起動や外部操作の成否は確認できません。対象の編集や結果の投稿は行いません。
+
+## 任意の形式検証
+
+「通知手順を japanese2lean で検証し、反例から質問を作って」と依頼できます。[架空の手順](examples/notification.md) と [変換規則](references/formal.md) を同梱しています。通常の点検には Lean も Python も不要です。
+
+### 形式検証の実行例
+
+[japanese2lean](https://github.com/s4na/japanese2lean) の `jpl audit`（JSON 形式のバージョン 1）、指定の Lean ツールチェーン、質問生成用の Python 3.9 以上が必要です。`audit` がない版ではこの例を実行できません。
+
+japanese2lean の README に従ってビルドし、`jpl` と対応する `lean` にパスを通してください。`skills` と `japanese2lean` を同じ親ディレクトリに置き、elan を使っている場合は、`skills/skill-eval` で次のコマンドを実行します。
 
 ```sh
 JPL_ROOT="$(cd ../../japanese2lean && pwd)"
@@ -30,7 +47,7 @@ export PATH="$JPL_ROOT/bin:$PATH"
 lean --version
 ```
 
-Then run this example from the same directory in a POSIX shell:
+同じディレクトリで次のコマンドを実行します。最初のモデルには意図的に問題を残しているので、反例を検出したときの終了コードが 1 であることを確認してから質問を生成します。
 
 ```sh
 (
@@ -46,9 +63,15 @@ Then run this example from the same directory in a POSIX shell:
 )
 ```
 
-The first model violates N1 after delivery succeeds, an acknowledgment is lost and the sender retries. It returns a counterexample with two deliveries. The second models a proposed lookup instead. It should verify for the specified path. The helper emits one candidate question for the counterexample and two for the proposal. Review the questions before use. Neither a successful model check nor a plausible answer proves the source was translated correctly.
+- [元の手順](examples/resend.jpl)では、通知が届いた後に応答が途切れると、再送によって同じ通知が2回届きます。この反例から質問候補を1件生成します。
+- [修正案](examples/check-first.jpl)では、再送前に到着を確認します。想定した経路では通知が1件に収まり、質問候補を2件生成します。
 
-## References
+質問に正解の手がかりが含まれていないか、回答者に渡す前に確認してください。モデルの証明や模擬回答だけでは、原文の解釈や実際の操作の正しさは保証できません。
 
-- [mizchi/skills, empirical-prompt-tuning, revision 845c301](https://github.com/mizchi/skills/blob/845c3019037b7dcd40c248e5967df05f43b6618c/empirical-prompt-tuning/SKILL.md) informed the upfront consistency check, separate minimum and coverage measures, diagnostics and held-out cases. This skill keeps the rubric hidden from respondents and asks for diagnostic notes only after the answer is frozen.
-- [japanese2lean](https://github.com/s4na/japanese2lean) supplies the optional state model verifier. No upstream skill installation is required.
+## 参考文献
+
+- [japanese2lean](https://github.com/s4na/japanese2lean) のシステム記述と検証コマンドを利用します。
+
+- [mizchi/skills「empirical-prompt-tuning」参照版 845c301](https://github.com/mizchi/skills/blob/845c3019037b7dcd40c248e5967df05f43b6618c/empirical-prompt-tuning/SKILL.md) の評価手法を参考にしました。説明と本文の事前照合、必須項目と達成率の区別、回答者が補った前提の記録、改善に使わなかったケースでの再確認を取り入れています。
+
+原案では実行担当にも要件一覧を渡します。ここでは、スキルの指示だけで判断できるかを調べるため、回答者には採点基準を見せず、回答の確定後に補足を求めます。参照先のスキルを別途インストールする必要はありません。

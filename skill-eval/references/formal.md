@@ -26,7 +26,7 @@ Place `# @source <document and rule ID or line>` above each mapped rule. Record 
 
 ## Verification and scenario generation
 
-Use an explicitly trusted local `jpl` executable with its matching core and Lean toolchain, never a binary found inside the evaluated project by accident. Use the [example commands](../README.md#formal-example). Do not install dependencies or send model inputs to a service. If the tool is absent or incompatible, give the draft mapping and mark formal verification unavailable.
+Use an explicitly trusted local `jpl` executable with its matching core and Lean toolchain, never a binary found inside the evaluated project by accident. Use the [example commands](../README.md#形式検証の実行例). Do not install dependencies or send model inputs to a service. If the tool is absent or incompatible, give the draft mapping and mark formal verification unavailable.
 
 - Exit 0, version 1, `verified`: record model scope. Invariants and postconditions were proved. Temporal checks use the reachable state graph. The result does not establish real behavior, source fidelity or coverage of missing branches.
 - Exit 1, `counterexample`: match the failing line to `sources`, reconstruct `steps`, pair `fields` with `state` when present, and independently check the witness against the original. A `loop` denotes a repeated suffix. Keep any unresolved assumptions visible.

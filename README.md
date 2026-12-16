@@ -1,14 +1,14 @@
 # Skills
 
-Portable instructions for AI coding assistants. Each directory contains a skill and its documentation.
+Codex や Claude Code で使えるスキルを公開しています。
 
-| Skill | Purpose |
+| スキル | できること |
 |---|---|
-| [skill-eval](skill-eval/README.md) · [日本語](skill-eval/README.ja.md) | Find instruction defects, compare independent responses and optionally check workflow models with Lean 4. |
+| [skill-eval](skill-eval/README.md) | スキルの指示に矛盾がないか点検し、指示の有無で回答がどう変わるかを比較します。必要に応じて Lean 4 で手順を検証できます。 |
 
-## Install from a checkout
+## インストール
 
-Copy the entire skill directory, including its supporting files. From the root of this checkout, choose your client. These commands leave an existing installation untouched.
+このリポジトリを取得し、ルートディレクトリで、使っているクライアントに対応するコマンドを実行してください。参照資料やスクリプトも含めてスキル全体をコピーします。同名のスキルがすでにある場合は上書きしません。
 
 ```sh
 # Codex
@@ -20,4 +20,10 @@ mkdir -p "$HOME/.claude/skills"
 test -e "$HOME/.claude/skills/skill-eval" || cp -R skill-eval "$HOME/.claude/skills/"
 ```
 
-Start a new session. Ask for a static audit of the [fictional notification procedure](skill-eval/examples/notification.md) to try the skill without installing any extra tools. Keep your own inputs and reports private.
+## 試し方
+
+新しいセッションをこのリポジトリのルートで開き、Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて、次のように依頼してください。
+
+> `skill-eval/examples/notification.md` を静的に点検して。通知が届いた後に応答が途切れたら、どんな問題が起きる？
+
+この[架空の通知手順](skill-eval/examples/notification.md)の点検には、追加のツールは必要ありません。自分の資料を使う場合は、非公開の入力や検証結果をリポジトリに含めないでください。
