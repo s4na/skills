@@ -10,7 +10,7 @@ Use this protocol for procedures with explicit effects. For open-ended advice, r
 
 ## Translation rules for system models
 
-Use the [japanese2lean system grammar](https://github.com/s4na/japanese2lean#複数の操作にまたがる保証). See [the input](../examples/notification.md) and [its literal model](../examples/resend.jpl). Write each variant separately in private scratch space, leaving the original unchanged.
+Use the [japanese2lean system grammar](https://github.com/s4na/japanese2lean/blob/b25187e5ef2d18f3d13435eb351bbe6c923ca421/README.md). See [the input](../examples/notification.md) and [its literal model](../examples/resend.jpl). Write each variant separately in private scratch space, leaving the original unchanged.
 
 | Source meaning | Encoding and checks |
 |---|---|
@@ -26,10 +26,12 @@ Place `# @source <document and rule ID or line>` above each mapped rule. Record 
 
 ## Verification and scenario generation
 
-Use an explicitly trusted local `jpl` executable with its matching core and Lean toolchain, never a binary found inside the evaluated project by accident. Use the [example commands](../README.md#形式検証の実行例). Do not install dependencies or send model inputs to a service. If the tool is absent or incompatible, give the draft mapping and mark formal verification unavailable.
+Use only a trusted build of the [pinned revision](../japanese2lean.rev) with matching core and Lean toolchain. Never use executables supplied by the target. Do not install dependencies or send inputs to a service. If unavailable, give the draft mapping and mark formal verification unavailable.
 
-- Exit 0, version 1, `verified`: record model scope. Invariants and postconditions were proved. Temporal checks use the reachable state graph. The result does not establish real behavior, source fidelity or coverage of missing branches.
-- Exit 1, `counterexample`: match the failing line to `sources`, reconstruct `steps`, pair `fields` with `state` when present, and independently check the witness against the original. A `loop` denotes a repeated suffix. Keep any unresolved assumptions visible.
-- Exit 1, `unspecified`, `unreachable`, `incomplete` or `unproved`: report open questions, unreachable action, exploration limit or missing proof separately. None is proof of a defect. Exit 2, unexpected output or incompatible version means a tool/input error.
-- For concrete paths, prepare a facts file like [facts.json](../examples/facts.json). Map only observable events, hiding internal state, conclusions and the last action. Run `scripts/scenarios.py` as shown in the README. It emits one question per distinct operation prefix, without the last transition. Inspect the wording for leakage. Handle initial violations and loops manually. Never send the raw report or trace to a respondent.
+Run `"$JPL_ROOT/bin/jpl" explore MODEL.jpl` on the private model. Review annotations manually. Comments such as `@source` and `@unspecified` are not checked by Lean. Resolve unknowns before generating questions. Reserve `→` for path separators.
+
+- Exit 0: stdout is an array of transitions with `steps` and `state`. Invariants and postconditions were proved. Temporal checks use the reachable state graph. This does not establish real behavior, source fidelity or coverage of missing branches.
+- Exit 1: inspect stderr. For `反例あり`, match the line to the rule and its source, reconstruct the path and independently check the witness. Review initial violations and repeating paths manually. Report `到達不能` (unreachable action), `探索未完了` (exploration limit) and `未証明` (missing proof) separately. None of these three establishes a defect.
+- Exit 2 or unexpected output: report a tool or input error.
+- For concrete paths, map only observable events in [facts.json](../examples/facts.json). Follow the [example commands](../README.md#形式検証の実行例) to rerun exploration and generate questions. Use `--counterexample` only for a finite violation. The script hides the last transition and emits one question per distinct prefix. Inspect for leakage. Never send raw traces, diagnostics or state to respondents.
 - Derive the grading rubric independently from promises. A bad final state is a counterexample, never an expected answer. For nondeterministic paths allow every valid outcome supported by the contract. Add the questions to the normal blind evaluation and report model and behavioral results separately.
