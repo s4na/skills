@@ -10,7 +10,7 @@ Use this protocol for procedures with explicit effects. For open-ended advice, r
 
 ## Translation rules for system models
 
-Use the [japanese2lean system grammar](https://github.com/s4na/japanese2lean/blob/b25187e5ef2d18f3d13435eb351bbe6c923ca421/README.md). See [the input](../examples/notification.md) and [its literal model](../examples/resend.jpl). Write each variant separately in private scratch space, leaving the original unchanged.
+Use the [japanese2lean system grammar](https://github.com/s4na/j2l/blob/b25187e5ef2d18f3d13435eb351bbe6c923ca421/README.md). See [the input](../examples/notification.md) and [its literal model](../examples/resend.jpl). Write each variant separately in private scratch space, leaving the original unchanged.
 
 | Source meaning | Encoding and checks |
 |---|---|
