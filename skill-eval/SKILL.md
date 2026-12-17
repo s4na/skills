@@ -25,7 +25,7 @@ Trace the normal path and a plausible failure path on paper. For each consequent
 
 ### Optional formal check
 
-When requested, or when a stateful rule has a concrete safety property and a trusted japanese2lean CLI with audit support is available, follow [the modeling protocol](references/formal.md). Skip it for a static-only audit. Use a private scratch directory. Do not execute the target or install software. Keep the literal model separate from proposed fixes. Convert witness paths into candidate questions before freezing the rubric. Keep model outputs away from respondents. Report exact scope, assumptions, unresolved branches and model status separately from agent behavior. If unavailable, continue the other requested checks and report the formal part as untested.
+When requested, or when a stateful rule has a concrete safety property and a trusted japanese2lean build at the [pinned revision](japanese2lean.rev) is available, follow [the modeling protocol](references/formal.md). Skip it for a static-only audit. Use a private scratch directory. Do not execute the target or install software. Keep the literal model separate from proposed fixes. Convert witness paths into candidate questions before freezing the rubric. Keep model outputs away from respondents. Report exact scope, assumptions, unresolved branches and model status separately from agent behavior. If unavailable, continue the other requested checks and report the formal part as untested.
 
 ## 2. Freeze the evaluation plan
 

@@ -54,37 +54,37 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
 
 ### 形式検証の実行例
 
-[japanese2lean](https://github.com/s4na/japanese2lean) の `jpl audit`（JSON 形式のバージョン 1）、指定の Lean ツールチェーン、質問生成用の Python 3.9 以上が必要です。`audit` がない版ではこの例を実行できません。
+[japanese2lean の対応版](japanese2lean.rev) は Git のコミット ID で固定しています。Go 1.22 以上、make、elan、Python 3.9 以上を使います。Lean の版は対応版の `lean-toolchain` に従います。
 
-japanese2lean の README に従ってビルドし、`jpl` と対応する `lean` にパスを通してください。`skills` と `japanese2lean` を同じ親ディレクトリに置き、elan を使っている場合は、`skills/skill-eval` で次のコマンドを実行します。
-
-```sh
-JPL_ROOT="$(cd ../../japanese2lean && pwd)"
-export ELAN_TOOLCHAIN="$(cat "$JPL_ROOT/lean-toolchain")"
-export PATH="$JPL_ROOT/bin:$PATH"
-lean --version
-```
-
-同じディレクトリで次のコマンドを実行します。最初のモデルには意図的に問題を残しているので、反例を検出したときの終了コードが 1 であることを確認してから質問を生成します。
+`skill-eval` ディレクトリで、次のコマンドを実行してください。専用の一時ディレクトリにソースを取得し、指定した版をビルドします。既存の作業ディレクトリは変更しません。
 
 ```sh
 (
   set -eu
-  scratch=$(mktemp -d)
-  trap 'rm -rf "$scratch"' EXIT
-  code=0
-  jpl audit examples/resend.jpl > "$scratch/report.json" || code=$?
-  test "$code" -eq 1
-  python3 scripts/scenarios.py "$scratch/report.json" examples/facts.json
-  jpl audit examples/check-first.jpl > "$scratch/proposal.json"
-  python3 scripts/scenarios.py "$scratch/proposal.json" examples/facts.json
+  JPL_ROOT=$(mktemp -d)
+  trap 'rm -rf "$JPL_ROOT"' EXIT
+  git -C "$JPL_ROOT" init -q
+  git -C "$JPL_ROOT" fetch --depth=1 https://github.com/s4na/japanese2lean.git "$(cat japanese2lean.rev)"
+  git -C "$JPL_ROOT" checkout --detach FETCH_HEAD
+  export ELAN_TOOLCHAIN="$(cat "$JPL_ROOT/lean-toolchain")"
+  make -C "$JPL_ROOT" build
+  python3 scripts/scenarios.py --counterexample "$JPL_ROOT" examples/resend.jpl examples/facts.json
+  python3 scripts/scenarios.py "$JPL_ROOT" examples/check-first.jpl examples/facts.json
 )
 ```
+
+すでに対応版をビルドしている場合は、`JPL_ROOT` にそのリポジトリの絶対パスを指定し、対応する Lean にパスを通して、最後の Python コマンド2行だけを実行できます。スクリプトは Git の HEAD を照合します。実行ファイルの由来までは判定できないため、変更のない信頼できるソースからビルドしてください。
+
+`jpl explore` は、検証に成功すると経路を JSON で返します。`--counterexample` を指定すると、終了コードが 1 で、標準エラーに操作列と状態を含む反例がある場合だけ質問を生成します。診断は標準エラーに、質問は標準出力に分けて出力します。初期状態の違反やループは手動で確認してください。
 
 - [元の手順](examples/resend.jpl)では、通知が届いた後に応答が途切れると、再送によって同じ通知が2回届きます。この反例から質問候補を1件生成します。
 - [修正案](examples/check-first.jpl)では、再送前に到着を確認します。想定した経路では通知が1件に収まり、質問候補を2件生成します。
 
 質問に正解の手がかりが含まれていないか、回答者に渡す前に確認してください。モデルの証明や模擬回答だけでは、原文の解釈や実際の操作の正しさは保証できません。
+
+### 対応版の更新
+
+[japanese2lean の更新履歴](https://github.com/s4na/japanese2lean/commits/main/) で `explore` の出力、終了コード、Lean の版を確認します。`japanese2lean.rev` を新しいコミット ID（40桁）に差し替え、上の例を再実行してください。反例の操作列、質問の件数と内容を確認し、出力形式が変わった場合は質問生成スクリプトと[変換規則](references/formal.md)も一緒に更新します。
 
 ## ライセンス
 
