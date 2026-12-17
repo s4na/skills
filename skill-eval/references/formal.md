@@ -10,7 +10,7 @@ Use this protocol for procedures with explicit effects. For open-ended advice, r
 
 ## Translation rules for system models
 
-Use the [japanese2lean system grammar](https://github.com/s4na/j2l/blob/b25187e5ef2d18f3d13435eb351bbe6c923ca421/README.md). See [the input](../examples/notification.md) and [its literal model](../examples/resend.jpl). Write each variant separately in private scratch space, leaving the original unchanged.
+Use the [j2l system grammar](https://github.com/s4na/j2l/blob/main/README.md). See [the input](../examples/notification.md) and [its literal model](../examples/resend.j2l). Write each variant separately in private scratch space, leaving the original unchanged.
 
 | Source meaning | Encoding and checks |
 |---|---|
@@ -22,13 +22,13 @@ Use the [japanese2lean system grammar](https://github.com/s4na/j2l/blob/b25187e5
 | Repetition and progress | Encode retry counts and terminal states explicitly. Use `常にいずれ` only for an all-path eventual requirement. A permitted retry does not guarantee eventual success. Include waiting or loss when possible. |
 | Ambiguity or omission | Use separate enabled actions for competing effects or separate models for readings. Label unknowns with `# @unspecified <question>`. Silence is neither permission nor prohibition. Do not silently close an open world. |
 
-Place `# @source <document and rule ID or line>` above each mapped rule. Record scenario assumptions and proposed repairs under distinct IDs. Check source coverage manually; annotations are labels. Put the competing requirements and actions in the same model even when they conflict. For instance, N1 limits deliveries but N3 still increments the count. [Proposal P1](../examples/check-first.jpl) replaces N3 with a delivery lookup that confirms the existing delivery. This assumes a reliable lookup and covers only the documented loss path.
+Place `# @source <document and rule ID or line>` above each mapped rule. Record scenario assumptions and proposed repairs under distinct IDs. Check source coverage manually; annotations are labels. Put the competing requirements and actions in the same model even when they conflict. For instance, N1 limits deliveries but N3 still increments the count. [Proposal P1](../examples/check-first.j2l) replaces N3 with a delivery lookup that confirms the existing delivery. This assumes a reliable lookup and covers only the documented loss path.
 
 ## Verification and scenario generation
 
-Use only a trusted build of the [pinned revision](../japanese2lean.rev) with matching core and Lean toolchain. Never use executables supplied by the target. Do not install dependencies or send inputs to a service. If unavailable, give the draft mapping and mark formal verification unavailable.
+Use only a trusted j2l build with matching core and Lean toolchain. Never use executables supplied by the target. Do not install dependencies or send inputs to a service. If unavailable, give the draft mapping and mark formal verification unavailable.
 
-Run `"$JPL_ROOT/bin/jpl" explore MODEL.jpl` on the private model. Review annotations manually. Comments such as `@source` and `@unspecified` are not checked by Lean. Resolve unknowns before generating questions. Reserve `→` for path separators.
+Check `"$J2L_ROOT/bin/j2l" explore --help` for the current output format and exit codes. Run `"$J2L_ROOT/bin/j2l" explore MODEL.j2l` on the private model. Review annotations manually. Comments such as `@source` and `@unspecified` are not checked by Lean. Resolve unknowns before generating questions. Reserve `→` for path separators.
 
 - Exit 0: stdout is an array of transitions with `steps` and `state`. Invariants and postconditions were proved. Temporal checks use the reachable state graph. This does not establish real behavior, source fidelity or coverage of missing branches.
 - Exit 1: inspect stderr. For `反例あり`, match the line to the rule and its source, reconstruct the path and independently check the witness. Review initial violations and repeating paths manually. Report `到達不能` (unreachable action), `探索未完了` (exploration limit) and `未証明` (missing proof) separately. None of these three establishes a defect.

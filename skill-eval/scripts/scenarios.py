@@ -1,4 +1,4 @@
-"""Turn jpl explore paths and public observations into blind questions."""
+"""Turn j2l explore paths and public observations into blind questions."""
 
 import argparse
 import json
@@ -15,16 +15,12 @@ def text(value):
 
 
 def explore(root, model, counterexample):
-    revision = (Path(__file__).resolve().parents[1] / "japanese2lean.rev").read_text().strip()
-    head = subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True)
-    if head.strip() != revision:
-        raise ValueError(f"Expected japanese2lean revision {revision}")
     source = model.read_text(encoding="utf-8")
     if "@unspecified" in source:
         raise ValueError("Resolve unspecified assumptions first")
     if any("→" in line.split("#", 1)[0] for line in source.splitlines()):
         raise ValueError("Reserve arrows for path separators")
-    run = subprocess.run([root.resolve() / "bin/jpl", "explore", model],
+    run = subprocess.run([root.resolve() / "bin/j2l", "explore", model],
                          capture_output=True, text=True, encoding="utf-8")
     sys.stderr.write(run.stderr)
     if not counterexample:
@@ -67,14 +63,14 @@ def questions(traces, facts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--counterexample", action="store_true")
-    parser.add_argument("root", type=Path, help="Trusted japanese2lean build directory")
+    parser.add_argument("root", type=Path, help="Trusted j2l build directory")
     parser.add_argument("model", type=Path)
     parser.add_argument("facts", type=Path)
     args = parser.parse_args()
     try:
         traces = explore(args.root, args.model, args.counterexample)
         data = questions(traces, json.loads(args.facts.read_text(encoding="utf-8")))
-    except (subprocess.CalledProcessError, OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError) as error:
         sys.exit(f"Cannot generate scenarios: {error}")
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
