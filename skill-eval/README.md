@@ -50,41 +50,40 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
 
 ## 任意の形式検証
 
-「通知手順を japanese2lean で検証し、反例から質問を作って」と依頼できます。[架空の手順](examples/notification.md) と [変換規則](references/formal.md) を同梱しています。通常の点検には Lean も Python も不要です。
+「通知手順を j2l で検証し、反例から質問を作って」と依頼できます。[架空の手順](examples/notification.md) と [変換規則](references/formal.md) を同梱しています。通常の点検には Lean も Python も不要です。
 
 ### 形式検証の実行例
 
-[japanese2lean の対応版](japanese2lean.rev) は Git のコミット ID で固定しています。Go 1.22 以上、make、elan、Python 3.9 以上を使います。Lean の版は対応版の `lean-toolchain` に従います。
+[j2l](https://github.com/s4na/j2l) の main ブランチを使います。Go 1.22 以上、make、elan、Python 3.9 以上が必要です。Lean の版は取得した j2l の `lean-toolchain` に従います。
 
-`skill-eval` ディレクトリで、次のコマンドを実行してください。専用の一時ディレクトリにソースを取得し、指定した版をビルドします。既存の作業ディレクトリは変更しません。
+`skill-eval` ディレクトリで次のコマンドを実行してください。一時ディレクトリで j2l をビルドし、再現用にコミット ID を表示します。
 
 ```sh
 (
   set -eu
-  JPL_ROOT=$(mktemp -d)
-  trap 'rm -rf "$JPL_ROOT"' EXIT
-  git -C "$JPL_ROOT" init -q
-  git -C "$JPL_ROOT" fetch --depth=1 https://github.com/s4na/j2l.git "$(cat japanese2lean.rev)"
-  git -C "$JPL_ROOT" checkout --detach FETCH_HEAD
-  export ELAN_TOOLCHAIN="$(cat "$JPL_ROOT/lean-toolchain")"
-  make -C "$JPL_ROOT" build
-  python3 scripts/scenarios.py --counterexample "$JPL_ROOT" examples/resend.jpl examples/facts.json
-  python3 scripts/scenarios.py "$JPL_ROOT" examples/check-first.jpl examples/facts.json
+  J2L_ROOT=$(mktemp -d)
+  trap 'rm -rf "$J2L_ROOT"' EXIT
+  git clone --depth=1 --branch main https://github.com/s4na/j2l.git "$J2L_ROOT"
+  git -C "$J2L_ROOT" rev-parse HEAD
+  export ELAN_TOOLCHAIN="$(cat "$J2L_ROOT/lean-toolchain")"
+  make -C "$J2L_ROOT" build
+  python3 scripts/scenarios.py --counterexample "$J2L_ROOT" examples/resend.j2l examples/facts.json
+  python3 scripts/scenarios.py "$J2L_ROOT" examples/check-first.j2l examples/facts.json
 )
 ```
 
-すでに対応版をビルドしている場合は、`JPL_ROOT` にそのリポジトリの絶対パスを指定し、対応する Lean にパスを通して、最後の Python コマンド2行だけを実行できます。スクリプトは Git の HEAD を照合します。実行ファイルの由来までは判定できないため、変更のない信頼できるソースからビルドしてください。
+信頼できるソースからビルド済みの j2l も使えます。`J2L_ROOT` にそのリポジトリの絶対パスを指定し、同じ版の Lean を使って最後の Python コマンド2行を実行してください。
 
-`jpl explore` は、検証に成功すると経路を JSON で返します。`--counterexample` を指定すると、終了コードが 1 で、標準エラーに操作列と状態を含む反例がある場合だけ質問を生成します。診断は標準エラーに、質問は標準出力に分けて出力します。初期状態の違反やループは手動で確認してください。
+`j2l explore` は、検証に成功すると経路を JSON で返します。`--counterexample` を指定すると、終了コードが 1 で、標準エラーに操作列と状態を含む反例がある場合だけ質問を生成します。診断は標準エラーに、質問は標準出力に分けて出力します。初期状態の違反やループは手動で確認してください。
 
-- [元の手順](examples/resend.jpl)では、通知が届いた後に応答が途切れると、再送によって同じ通知が2回届きます。この反例から質問候補を1件生成します。
-- [修正案](examples/check-first.jpl)では、再送前に到着を確認します。想定した経路では通知が1件に収まり、質問候補を2件生成します。
+- [元の手順](examples/resend.j2l)では、通知が届いた後に応答が途切れると、再送によって同じ通知が2回届きます。この反例から質問候補を1件生成します。
+- [修正案](examples/check-first.j2l)では、再送前に到着を確認します。想定した経路では通知が1件に収まり、質問候補を2件生成します。
 
 質問に正解の手がかりが含まれていないか、回答者に渡す前に確認してください。モデルの証明や模擬回答だけでは、原文の解釈や実際の操作の正しさは保証できません。
 
-### 対応版の更新
+### j2l を更新したとき
 
-[japanese2lean の更新履歴](https://github.com/s4na/j2l/commits/main/) で `explore` の出力、終了コード、Lean の版を確認します。`japanese2lean.rev` を新しいコミット ID（40桁）に差し替え、上の例を再実行してください。反例の操作列、質問の件数と内容を確認し、出力形式が変わった場合は質問生成スクリプトと[変換規則](references/formal.md)も一緒に更新します。
+j2l のリポジトリ直下で `bin/j2l explore --help` を実行し、入力形式、JSON の項目、終了コードを確認します。上の例を再実行し、反例の操作列と質問の件数・内容を確認してください。出力形式が変わった場合は、質問生成スクリプトと[変換規則](references/formal.md)を更新します。
 
 ## ライセンス
 
@@ -104,6 +103,6 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
 
 原案では実行担当にも要件一覧を渡します。このスキルでは、指示だけで判断できるかを調べるため、回答者には採点基準を見せず、回答の確定後に補足を求めます。参照元のスキルを別途インストールする必要はありません。
 
-### japanese2lean
+### j2l
 
-任意の形式検証に [japanese2lean](https://github.com/s4na/j2l) のシステム記述と検証コマンドを利用します。
+任意の形式検証に [j2l](https://github.com/s4na/j2l) のシステム記述と検証コマンドを利用します。
