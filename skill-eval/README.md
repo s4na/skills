@@ -64,7 +64,7 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
   JPL_ROOT=$(mktemp -d)
   trap 'rm -rf "$JPL_ROOT"' EXIT
   git -C "$JPL_ROOT" init -q
-  git -C "$JPL_ROOT" fetch --depth=1 https://github.com/s4na/japanese2lean.git "$(cat japanese2lean.rev)"
+  git -C "$JPL_ROOT" fetch --depth=1 https://github.com/s4na/j2l.git "$(cat japanese2lean.rev)"
   git -C "$JPL_ROOT" checkout --detach FETCH_HEAD
   export ELAN_TOOLCHAIN="$(cat "$JPL_ROOT/lean-toolchain")"
   make -C "$JPL_ROOT" build
@@ -84,7 +84,7 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
 
 ### 対応版の更新
 
-[japanese2lean の更新履歴](https://github.com/s4na/japanese2lean/commits/main/) で `explore` の出力、終了コード、Lean の版を確認します。`japanese2lean.rev` を新しいコミット ID（40桁）に差し替え、上の例を再実行してください。反例の操作列、質問の件数と内容を確認し、出力形式が変わった場合は質問生成スクリプトと[変換規則](references/formal.md)も一緒に更新します。
+[japanese2lean の更新履歴](https://github.com/s4na/j2l/commits/main/) で `explore` の出力、終了コード、Lean の版を確認します。`japanese2lean.rev` を新しいコミット ID（40桁）に差し替え、上の例を再実行してください。反例の操作列、質問の件数と内容を確認し、出力形式が変わった場合は質問生成スクリプトと[変換規則](references/formal.md)も一緒に更新します。
 
 ## ライセンス
 
@@ -106,4 +106,4 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
 
 ### japanese2lean
 
-任意の形式検証に [japanese2lean](https://github.com/s4na/japanese2lean) のシステム記述と検証コマンドを利用します。
+任意の形式検証に [japanese2lean](https://github.com/s4na/j2l) のシステム記述と検証コマンドを利用します。
