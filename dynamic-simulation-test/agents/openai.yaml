@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dynamic Simulation Test"
+  short_description: "Test callers with independent simulated dependencies"
+  default_prompt: "Use $dynamic-simulation-test to trace retry behavior with an isolated simulated dependency."

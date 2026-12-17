@@ -4,6 +4,7 @@ Codex や Claude Code で使えるスキルを公開しています。
 
 | スキル | できること |
 |---|---|
+| [dynamic-simulation-test](dynamic-simulation-test/README.md) | 独立した LLM が依存先の応答をその場で生成し、呼び出し元が失敗や再試行をどう扱うかを検証します。 |
 | [skill-eval](skill-eval/README.md) | スキルの指示に矛盾がないか点検し、指示の有無で回答がどう変わるかを比較します。必要に応じて Lean 4 で手順を検証できます。 |
 
 ## インストール
@@ -14,10 +15,12 @@ Codex や Claude Code で使えるスキルを公開しています。
 # Codex
 mkdir -p "$HOME/.agents/skills"
 test -e "$HOME/.agents/skills/skill-eval" || cp -R skill-eval "$HOME/.agents/skills/"
+test -e "$HOME/.agents/skills/dynamic-simulation-test" || cp -R dynamic-simulation-test "$HOME/.agents/skills/"
 
 # Claude Code
 mkdir -p "$HOME/.claude/skills"
 test -e "$HOME/.claude/skills/skill-eval" || cp -R skill-eval "$HOME/.claude/skills/"
+test -e "$HOME/.claude/skills/dynamic-simulation-test" || cp -R dynamic-simulation-test "$HOME/.claude/skills/"
 ```
 
 ## 試し方

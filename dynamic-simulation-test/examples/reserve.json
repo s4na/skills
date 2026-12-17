@@ -1,0 +1,5 @@
+{
+  "contract": "Seat API v1. Reserve(key) stores a new key in keys and returns 201. If already stored, return 200 without changing keys. With drop_reply=true the reservation is committed but the caller sees only TIMEOUT. State consists solely of keys.",
+  "state": {"keys": []},
+  "request": {"operation": "Reserve", "key": "A", "drop_reply": true}
+}
