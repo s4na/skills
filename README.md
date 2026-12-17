@@ -27,3 +27,9 @@ test -e "$HOME/.claude/skills/skill-eval" || cp -R skill-eval "$HOME/.claude/ski
 > `skill-eval/examples/notification.md` を静的に点検して。通知が届いた後に応答が途切れたら、どんな問題が起きる？
 
 この[架空の通知手順](skill-eval/examples/notification.md)の点検には、追加のツールは必要ありません。自分の資料を使う場合は、非公開の入力や検証結果をリポジトリに含めないでください。
+
+## ライセンス
+
+このリポジトリのスキル、文書、サンプル、スクリプトは [MIT License](LICENSE) で公開しています。スキルを単体で配布する場合も、同梱の著作権表示と許諾文を残してください。
+
+参考にした資料やスキルの出典と、取り入れた内容は、各スキルの README に記載しています。

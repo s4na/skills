@@ -86,10 +86,24 @@ lean --version
 
 質問に正解の手がかりが含まれていないか、回答者に渡す前に確認してください。モデルの証明や模擬回答だけでは、原文の解釈や実際の操作の正しさは保証できません。
 
-## 参考文献
+## ライセンス
 
-- [japanese2lean](https://github.com/s4na/japanese2lean) のシステム記述と検証コマンドを利用します。
+このスキルは [MIT License](LICENSE) で公開しています。
 
-- [mizchi/skills「empirical-prompt-tuning」参照版 845c301](https://github.com/mizchi/skills/blob/845c3019037b7dcd40c248e5967df05f43b6618c/empirical-prompt-tuning/SKILL.md) の評価手法を参考にしました。説明と本文の事前照合、必須項目と達成率の区別、回答者が補った前提の記録、改善に使わなかったケースでの再確認を取り入れています。
+## 謝辞・参考文献
 
-原案では実行担当にも要件一覧を渡します。ここでは、スキルの指示だけで判断できるかを調べるため、回答者には採点基準を見せず、回答の確定後に補足を求めます。参照先のスキルを別途インストールする必要はありません。
+### empirical-prompt-tuning
+
+評価手法を公開してくださった [mizchi さん](https://github.com/mizchi) に感謝します。
+[empirical-prompt-tuning（参照版 845c301）](https://github.com/mizchi/skills/blob/845c3019037b7dcd40c248e5967df05f43b6618c/empirical-prompt-tuning/SKILL.md) から、次の考え方を取り入れました。参照元では、個別の指定がないスキルに [MIT License](https://github.com/mizchi/skills/blob/845c3019037b7dcd40c248e5967df05f43b6618c/README.md#license) を適用する方針が示されています。
+
+- 評価前にスキルの説明と本文を照合する
+- 必須条件を満たしたかどうかと、全項目の達成率を分けて示す
+- 回答者が指示にない前提を補った箇所を記録する
+- 改善に使わなかったケースで再検証する
+
+原案では実行担当にも要件一覧を渡します。このスキルでは、指示だけで判断できるかを調べるため、回答者には採点基準を見せず、回答の確定後に補足を求めます。参照元のスキルを別途インストールする必要はありません。
+
+### japanese2lean
+
+任意の形式検証に [japanese2lean](https://github.com/s4na/japanese2lean) のシステム記述と検証コマンドを利用します。
