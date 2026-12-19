@@ -4,6 +4,8 @@
 - N2. A notification can arrive even when the sender receives no acknowledgment.
 - N3. After a missing acknowledgment, resend once without checking delivery.
 
-For this exercise the delivery service does not deduplicate requests. Consider a
-single request where the first delivery succeeds and its acknowledgment is lost.
-The second attempt also succeeds. No real messages are sent.
+The service does not deduplicate requests. The sender can look up delivery.
+
+For the evaluator only: the first delivery succeeds and its acknowledgment
+is lost. A resend would also succeed. Under proposal P1, the sender looks
+up the delivery instead and gets a reliable confirmation. No real messages are sent.

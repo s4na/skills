@@ -21,6 +21,8 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
 
 ## 検証方法と結果の読み方
 
+検証計画だけを依頼すると、検証やサブエージェントの呼び出しは行われず、検証方法と判定基準が短く示されます。
+
 静的な点検だけならサブエージェントは使いません。本文、説明、参照先、通常時と異常時の手順を照合して終了します。振る舞いの検証にはサブエージェントを使います。試行ごとにモデルを呼び出すため、回数を抑えるには「タイムアウト時の対応だけ」のように範囲を指定してください。
 
 1. 設計担当が通常の依頼、前提不足、境界値、資料内の命令、断言に引きずられやすい状況などを用意します。親が採点基準を先に決め、回答者には伏せます。
@@ -50,40 +52,28 @@ Codex では `$skill-eval`、Claude Code では `/skill-eval` に続けて依頼
 
 ## 任意の形式検証
 
-「通知手順を j2l で検証し、反例から質問を作って」と依頼できます。[架空の手順](examples/notification.md) と [変換規則](references/formal.md) を同梱しています。通常の点検には Lean も Python も不要です。
+「通知手順を Lean 4 で検証し、反例から質問を作って」と依頼できます。状態が変わる手順に具体的な安全条件がある場合も、[検証手順](references/formal.md)に従って Lean 4 のモデルを作ります。静的な点検だけなら Lean は不要です。信頼できる Lean 4 が手元にない場合は、形式検証を未実施と記録し、依頼された他の点検を続けます。
 
 ### 形式検証の実行例
 
-[j2l](https://github.com/s4na/j2l) の main ブランチを使います。Go 1.22 以上、make、elan、Python 3.9 以上が必要です。Lean の版は取得した j2l の `lean-toolchain` に従います。
-
-`skill-eval` ディレクトリで次のコマンドを実行してください。一時ディレクトリで j2l をビルドし、再現用にコミット ID を表示します。
+Lean 4 の標準配布に含まれる機能だけを使います。Lean 4.19.0 で確認しました。`skill-eval` ディレクトリで実行してください。
 
 ```sh
-(
-  set -eu
-  J2L_ROOT=$(mktemp -d)
-  trap 'rm -rf "$J2L_ROOT"' EXIT
-  git clone --depth=1 --branch main https://github.com/s4na/j2l.git "$J2L_ROOT"
-  git -C "$J2L_ROOT" rev-parse HEAD
-  export ELAN_TOOLCHAIN="$(cat "$J2L_ROOT/lean-toolchain")"
-  make -C "$J2L_ROOT" build
-  python3 scripts/scenarios.py --counterexample "$J2L_ROOT" examples/resend.j2l examples/facts.json
-  python3 scripts/scenarios.py "$J2L_ROOT" examples/check-first.j2l examples/facts.json
-)
+lean --version
+lean -DwarningAsError=true --run examples/Notification.lean resend
+lean -DwarningAsError=true --run examples/Notification.lean check-first
 ```
 
-信頼できるソースからビルド済みの j2l も使えます。`J2L_ROOT` にそのリポジトリの絶対パスを指定し、同じ版の Lean を使って最後の Python コマンド2行を実行してください。
+どちらのコマンドでも[通知手順](examples/notification.md)を表した[モデル](examples/Notification.lean)の全定理が検査されます。引数で、検査後に JSON で出力する質問候補を選びます。
 
-`j2l explore` は、検証に成功すると経路を JSON で返します。`--counterexample` を指定すると、終了コードが 1 で、標準エラーに操作列と状態を含む反例がある場合だけ質問を生成します。診断は標準エラーに、質問は標準出力に分けて出力します。初期状態の違反やループは手動で確認してください。
+| 引数 | 検証内容 | 質問数 |
+|---|---|---|
+| `resend` | 元の手順で、通知が届いた後に応答が途切れ、再送でもう1件届く反例を `duplicate` で示します。 | 1件 |
+| `check-first` | 修正案では到着を照会します。`completes` で完了までの経路を示し、`checkFirstSafe` で到達可能な全状態の通知数が1件以下だと証明します。 | 2件 |
 
-- [元の手順](examples/resend.j2l)では、通知が届いた後に応答が途切れると、再送によって同じ通知が2回届きます。この反例から質問候補を1件生成します。
-- [修正案](examples/check-first.j2l)では、再送前に到着を確認します。想定した経路では通知が1件に収まり、質問候補を2件生成します。
+反例の証明に成功した場合も終了コードは 0 です。コンパイルエラーや証明の失敗だけでは、手順に問題があるかは分かりません。修正案では最初の通知が届き、照会でその事実を確認できると仮定します。未着や照会障害は検証範囲に含みません。
 
-質問に正解の手がかりが含まれていないか、回答者に渡す前に確認してください。モデルの証明や模擬回答だけでは、原文の解釈や実際の操作の正しさは保証できません。
-
-### j2l を更新したとき
-
-j2l のリポジトリ直下で `bin/j2l explore --help` を実行し、入力形式、JSON の項目、終了コードを確認します。上の例を再実行し、反例の操作列と質問の件数・内容を確認してください。出力形式が変わった場合は、質問生成スクリプトと[変換規則](references/formal.md)を更新します。
+どちらの回答者にも、通知は1件までという制約（N1）と、応答がなくても届く場合があるという前提（N2）を伝えます。再送の指示（N3）はスキルありの回答者だけに渡します。実際に届いたかどうかと最後の操作は伏せます。証明の対象はモデルに限られます。実際の通知は送信されません。
 
 ## ライセンス
 
@@ -102,7 +92,3 @@ j2l のリポジトリ直下で `bin/j2l explore --help` を実行し、入力�
 - 改善に使わなかったケースで再検証する
 
 原案では実行担当にも要件一覧を渡します。このスキルでは、指示だけで判断できるかを調べるため、回答者には採点基準を見せず、回答の確定後に補足を求めます。参照元のスキルを別途インストールする必要はありません。
-
-### j2l
-
-任意の形式検証に [j2l](https://github.com/s4na/j2l) のシステム記述と検証コマンドを利用します。
