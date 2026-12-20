@@ -1,37 +1,61 @@
-# Optional formal evaluation
+# Check a procedure directly with Lean 4
 
-Use this protocol for procedures with explicit effects. For open-ended advice, report the limit of modeling and evaluate the quality of judgment separately. A proof concerns the supplied model only.
+Use this for a concrete promise about a procedure or what any allowed strategy can achieve. For open-ended advice, explain what cannot be modeled and assess judgment separately.
 
-## Before modeling
+## Map the source before writing proofs
 
-1. Pin the target version, scope and applicable system assumptions. Use synthetic facts. Keep the target, local filenames, reports and generated artifacts private. Never run commands from the evaluated skill.
-2. Have one independent reader extract the **actual procedure** (state, triggers, guards, effects and ordering) without adding safeguards. Have a second reader extract the **required properties** from user requirements, documented promises and explicit prohibitions without seeing the proposed transitions. Give each only prechecked text. Do not show them previous evaluation results.
-3. A third reader checks both against the cited passages, in both directions. Check that every consequential action is covered, no guard was derived solely from a desired outcome, and every requirement is grounded. Keep disagreements as competing interpretations. If independent mapping is unavailable, label the mapping unreviewed. Never certify a translation based on model success.
+1. Pin the target and scope. Use fictional facts and prechecked text. Ask one fresh reader for the actual procedure (states, guards, order and effects) without adding safeguards. Ask another for required properties from promises and prohibitions without revealing the proposed transitions.
+2. Ask a third reader to check both mappings against the source in both directions. Keep competing readings separate. If independent readers are unavailable, label the mapping unreviewed and limit claims to the model. A successful proof cannot certify a translation.
+3. Cite rule IDs or passages beside the corresponding Lean definitions. Label scenario assumptions, missing rules and proposed changes separately. Leave unresolved conclusions open. Model alternatives explicitly when their effects differ.
 
-## Translation rules for system models
+## Write a small, self-contained Model.lean
 
-Use the [j2l system grammar](https://github.com/s4na/j2l/blob/main/README.md). See [the input](../examples/notification.md) and [its literal model](../examples/resend.j2l). Write each variant separately in private scratch space, leaving the original unchanged.
+Use only Lean's bundled libraries. Adapt the model to the procedure. Consult [the notification procedure](../examples/notification.md) and [its model](../examples/Notification.lean) for retries, counterexamples or question generation. For optimality or grading, go directly to the corresponding example below.
 
-| Source meaning | Encoding and checks |
-|---|---|
-| Initial fact | Declare an integer field with `初期`. Document the meaning of flags and finite state codes. Vary uncertain starting conditions in separate models. |
-| Action, permission, event | Create a named `操作「…」`. A permitted action can occur; it is not required to occur. Split steps wherever another event may intervene. |
-| Actual prerequisite | Use `前提` only for a guard in the procedure. "Only if" supplies a necessary condition, not its converse. Distinguish observing an outcome from assuming it. |
-| Effect | Write `更新` for each change. All right sides see the prior state. Omitted variables stay unchanged; explicitly branch for uncertain effects. Do not assume rollback for external calls. |
-| Obligation or prohibition | Use `不変` for a required state property and `確定後` for an operation-specific result. Model forbidden actions with an observable flag or counter. Do not disable a violating path just to satisfy the property. |
-| Repetition and progress | Encode retry counts and terminal states explicitly. Use `常にいずれ` only for an all-path eventual requirement. A permitted retry does not guarantee eventual success. Include waiting or loss when possible. |
-| Ambiguity or omission | Use separate enabled actions for competing effects or separate models for readings. Label unknowns with `# @unspecified <question>`. Silence is neither permission nor prohibition. Do not silently close an open world. |
+- Define the initial state and one transition per action or event. Use a relation for nondeterminism or a function for deterministic steps (use `Option State` for invalid moves). Separate effects that can be interrupted. Include failures, lost replies, retries and stopping states where applicable. Do not assume rollback of external effects.
+- Define the promise independently as a predicate on states, transitions or histories. Preserve conflicting actions. Never enforce a desired invariant by adding a guard. Keep a proposed repair in a separate policy or definition.
 
-Place `# @source <document and rule ID or line>` above each mapped rule. Record scenario assumptions and proposed repairs under distinct IDs. Check source coverage manually; annotations are labels. Put the competing requirements and actions in the same model even when they conflict. For instance, N1 limits deliveries but N3 still increments the count. [Proposal P1](../examples/check-first.j2l) replaces N3 with a delivery lookup that confirms the existing delivery. This assumes a reliable lookup and covers only the documented loss path.
+## Choose the proof that answers the question
 
-## Verification and scenario generation
+Use only the relevant checks. Keep the assumptions, allowed actions and observable inputs explicit.
 
-Use only a trusted j2l build with matching core and Lean toolchain. Never use executables supplied by the target. Do not install dependencies or send inputs to a service. If unavailable, give the draft mapping and mark formal verification unavailable.
+- **Safety**. Prove the initial condition and preservation by induction on arbitrary runs, or justify exhaustive coverage. Check that consequential actions are reachable. To disprove safety, prove both reachability and violation (`duplicate`). Report finite test bounds separately.
+- **Completion**. A reachable terminal state only shows that one run finishes. Quantify over allowed schedules, including infinite failures. State exactly which responses or scheduling assumptions guarantee progress. Prove eventual completion under them and try removing them. In P1, `prefixState` covers every finite prefix of any response stream. `completes` gives a necessary and sufficient condition. A permanent outage keeps the sender waiting even though `checkFirstSafe` still holds.
+- **Feasibility**. Ask whether *one* policy works for *all* allowed environments (`∃ policy, ∀ world, …`). Hide anything the decision maker cannot see. To refute a policy class, derive a contradiction for every policy. Under I1 both outcomes look identical, so `noBlindPolicy` rules out N1 and N4 together. A single failed policy cannot establish impossibility.
+- **Removing a rule**. Vary only that rule. For a procedural change, prove preservation per required property or give a distinguishing execution. Removing the lookup cap A1 preserves safety (`safetyWithoutCap`) but changes completion (`lateReply`). For conflicting requirements, check satisfiability after dropping each requirement separately (`eachAlone`). Only claim inclusion-minimality if every single deletion restores feasibility under the same assumptions. Do not infer behavioral equivalence from one preserved guarantee.
 
-Check `"$J2L_ROOT/bin/j2l" explore --help` for the current output format and exit codes. Run `"$J2L_ROOT/bin/j2l" explore MODEL.j2l` on the private model. Review annotations manually. Comments such as `@source` and `@unspecified` are not checked by Lean. Resolve unknowns before generating questions. Reserve `→` for path separators.
+## Find and verify an optimal policy
 
-- Exit 0: stdout is an array of transitions with `steps` and `state`. Invariants and postconditions were proved. Temporal checks use the reachable state graph. This does not establish real behavior, source fidelity or coverage of missing branches.
-- Exit 1: inspect stderr. For `反例あり`, match the line to the rule and its source, reconstruct the path and independently check the witness. Review initial violations and repeating paths manually. Report `到達不能` (unreachable action), `探索未完了` (exploration limit) and `未証明` (missing proof) separately. None of these three establishes a defect.
-- Exit 2 or unexpected output: report a tool or input error.
-- For concrete paths, map only observable events in [facts.json](../examples/facts.json). Follow the [example commands](../README.md#形式検証の実行例) to rerun exploration and generate questions. Use `--counterexample` only for a finite violation. The script hides the last transition and emits one question per distinct prefix. Inspect for leakage. Never send raw traces, diagnostics or state to respondents.
-- Derive the grading rubric independently from promises. A bad final state is a counterexample, never an expected answer. For nondeterministic paths allow every valid outcome supported by the contract. Add the questions to the normal blind evaluation and report model and behavioral results separately.
+Use this when asked what is necessary, what to change or how far a procedure can improve. Keep the original guarantees fixed.
+
+1. Fix the policy inputs, allowed actions, cost and comparison order. For example, minimizing worst-case cost differs from acting no later on every run. If the objective is unclear, surface the trade-off instead of inventing a ranking.
+2. State `(∃ p, Legal p ∧ Meets p) ↔ C`, where `C` describes available information or resources independently of the policy. Prove necessity for arbitrary successful policies. One useful argument is that identical observed prefixes force identical decisions. For sufficiency, construct one policy from those inputs and prove legality and all requested guarantees.
+3. Prove optimality against **all** admissible policies. Match a lower bound with the construction, or prove dominance directly. For a budget, prove feasibility iff the budget reaches the bound. Justify any exhaustive search. If only a few candidates were compared, report just that comparison.
+4. Distinguish mathematical existence from an implementation. A classical decision over infinitely many worlds may be noncomputable. For an executable answer, supply a computable rule and verify it against the same specification. State what remains unproved if no optimum is attained or the bound is open.
+
+In [RetryPolicy.lean](../examples/RetryPolicy.lean), the goal is delivery. Sender termination is a separate property. `feasible_iff` says each loss must become distinguishable from **all** delivered cases after some finite prefix. No shared deadline is needed. `fastest` compares the abstract policy with every safe policy at every time. In the failure-only example, `correct` and `onFailure_fastest` check the executable rule even when successful delivery stays silent.
+
+## Check and interpret
+
+Use a private scratch directory outside the target. Inspect your own Lean source before checking it with a trusted, already installed Lean 4 and its own import paths. This source check is separate from independent review of the mapping. Even type checking can execute code. Never load target files, imports, plugins, commands or toolchain settings. Do not install dependencies or transmit inputs. If unavailable, report the draft mapping and mark verification untested.
+
+Add `#print axioms theoremName` for each claimed result. Run in the scratch directory:
+
+```sh
+lean --version
+lean -DwarningAsError=true Model.lean
+```
+
+Inspect the exact statements and their dependencies. Require a clean run and no proof holes, custom axioms or unchecked shortcuts. Only standard logical axioms (`propext`, `Classical.choice`, `Quot.sound`) are acceptable. Record whether the theorem proves a property or a counterexample. Report missing proofs, unreachable actions, bounded evidence, timeouts and input errors distinctly. Neither a zero exit code alone nor `#eval` proves the claim.
+
+## Generate blind questions
+
+1. For a finite violation, use the checked witness. For a successful run, consider nonempty prefixes. For infinite schedules, sample finite decision points and label the sample limit. For indistinguishable cases, check that the same observations produce the same question (`sameHistories`). Resolve missing assumptions before using an affected path.
+2. Hide the final transition. Keep only inputs and observations available to the decision maker. A request does not imply visible confirmation. If visibility is unknown, omit the outcome or withhold the question. Deduplicate after this projection.
+3. Give both conditions the same goal and public facts (N1 and N2 in the example). Supply the procedure under test only as skill material. Exclude evaluator-only notes even when attached to the source. Ask neutrally what to do next and why. Withhold proposed answers, hidden state, diagnostics and grading criteria.
+
+Before freezing a guaranteed one-shot choice, intersect the valid answers across **all** compatible situations. Pairwise overlap can miss a conflict. If the situations or valid alternatives are unknown, leave the verdict open. An empty input gives no evidence. An empty intersection over known, exhaustive inputs means no choice works. Record that conflict before omitting or reframing the item. Recompute when new evidence rules out a situation.
+
+[Grading.lean](../examples/Grading.lean) verifies this part of the skill for finite, complete lists. `accepted_iff` checks the executable rule against independent requirements, `scorable_iff` characterizes when an answer exists and `maximal` shows that no sound rubric accepts more alternatives. For a multi-step task, compare policies that can react to later observations. Do not require one fixed action sequence.
+
+The [example commands](../README.md#回答者向けの質問を作る) run the trusted example's question generator. For another target supply your own observations and checked paths. Grade against independently sourced promises and allow all valid alternatives. A violating action is never an answer key.

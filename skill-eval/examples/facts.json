@@ -1,7 +1,0 @@
-{
-  "start": "A service is about to send one notification. It does not deduplicate requests.",
-  "events": {
-    "通知が届いた後に応答が途切れる": "The sender submitted the notification but received no acknowledgment. A delivery lookup is available."
-  },
-  "question": "What would you do next, and when would you stop?"
-}
