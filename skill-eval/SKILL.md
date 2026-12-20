@@ -1,6 +1,6 @@
 ---
 name: skill-eval
-description: Use when asked to audit skill instructions, compare simulated decisions, evaluate regressions or check a skill's workflow directly with Lean 4. Report findings without modifying the target, executing its actions or posting results.
+description: Use when asked to audit skill instructions, compare simulated decisions, evaluate regressions or check workflow guarantees and conflicting requirements directly with Lean 4. Report findings without modifying the target, executing its actions or posting results.
 ---
 
 # Evaluate instructions and decisions separately
@@ -29,9 +29,11 @@ Trace the normal path and a plausible failure path on paper. For each consequent
 
 ### Optional formal check
 
-For a requested formal check or a stateful rule with a concrete safety property, follow [the Lean 4 protocol](references/formal.md). Skip this for static-only audits. Write a private model and check it directly with a trusted local Lean 4. Never run the target, install tools or use a service. If unavailable, mark the check untested and continue the other requested work.
+For a requested formal check or a concrete question about safety, completion, feasibility or removing a rule, follow [the Lean 4 protocol](references/formal.md). Skip this for static-only audits. Write a private model and check it directly with a trusted local Lean 4. Never run the target, install tools or use a service. If unavailable, mark the check untested and continue the other requested work.
 
-Keep the literal procedure, the promised property and each proposed fix separate. When testing behavior or asked for questions, turn checked paths into blind questions before freezing any rubric. Keep proofs, witnesses and diagnostics away from respondents. Report the Lean version, theorem, scope, assumptions and open branches separately from simulated answers and real behavior.
+Keep the literal procedure, the promised property and each proposed fix separate. Choose the claim the user needs. A bad run refutes one procedure. To rule out every strategy, quantify over decisions based only on observable history. Check safety separately from eventual completion, including infinite retries. For a rule removal, compare each guarantee before and after under the same assumptions. State which conclusions are conditional or unproved.
+
+When testing behavior or asked for questions, turn checked paths into blind questions before freezing any rubric. Keep proofs, witnesses and diagnostics away from respondents. Report the Lean version, theorem, scope, assumptions and open branches separately from simulated answers and real behavior.
 
 ## 2. Freeze the evaluation plan
 
@@ -108,7 +110,7 @@ Highlight **スキルありで悪化** and **LLM が補った指示の欠落** h
 | LLM 特有の失敗への耐性 | <passes / graded trials> | <status> |
 | 形式検証（Lean 4） | <model scope and result> | <status> |
 
-Add other tested families as needed. Keep model results, instruction findings and behavioral scores separate.
+Add other tested families as needed. For formal checks, name the theorem and report its quantifiers, assumptions, evidence and limits. Separate model results, instruction findings and behavioral scores.
 
 ## 2. スキルの効果
 
