@@ -10,7 +10,7 @@ Use this for a concrete promise about a procedure or what any allowed strategy c
 
 ## Write a small, self-contained Model.lean
 
-See [the notification procedure](../examples/notification.md) and [its checked example](../examples/Notification.lean). Use only Lean's bundled libraries. Adapt the model to the procedure.
+Use only Lean's bundled libraries. Adapt the model to the procedure. Consult [the notification procedure](../examples/notification.md) and [its model](../examples/Notification.lean) for retries, counterexamples or question generation. For optimality or grading, go directly to the corresponding example below.
 
 - Define the initial state and one transition per action or event. Use a relation for nondeterminism or a function for deterministic steps (use `Option State` for invalid moves). Separate effects that can be interrupted. Include failures, lost replies, retries and stopping states where applicable. Do not assume rollback of external effects.
 - Define the promise independently as a predicate on states, transitions or histories. Preserve conflicting actions. Never enforce a desired invariant by adding a guard. Keep a proposed repair in a separate policy or definition.
@@ -21,8 +21,19 @@ Use only the relevant checks. Keep the assumptions, allowed actions and observab
 
 - **Safety**. Prove the initial condition and preservation by induction on arbitrary runs, or justify exhaustive coverage. Check that consequential actions are reachable. To disprove safety, prove both reachability and violation (`duplicate`). Report finite test bounds separately.
 - **Completion**. A reachable terminal state only shows that one run finishes. Quantify over allowed schedules, including infinite failures. State exactly which responses or scheduling assumptions guarantee progress. Prove eventual completion under them and try removing them. In P1, `prefixState` covers every finite prefix of any response stream. `completes` gives a necessary and sufficient condition. A permanent outage keeps the sender waiting even though `checkFirstSafe` still holds.
-- **Feasibility**. Ask whether *one* policy works for *all* allowed environments (`∃ policy, ∀ world, …`). Choosing a different policy for each hidden outcome can give a false positive. Give the policy only information available at decision time. Prove existence with a working policy or impossibility across that policy class. For example, under I1 a lost and a delivered notification have identical observations. At any time the same policy must have made the same number of resends. `noBlindPolicy` derives a contradiction from N1 and N4. A failed proof or one unsuccessful policy cannot establish impossibility.
+- **Feasibility**. Ask whether *one* policy works for *all* allowed environments (`∃ policy, ∀ world, …`). Hide anything the decision maker cannot see. To refute a policy class, derive a contradiction for every policy. Under I1 both outcomes look identical, so `noBlindPolicy` rules out N1 and N4 together. A single failed policy cannot establish impossibility.
 - **Removing a rule**. Vary only that rule. For a procedural change, prove preservation per required property or give a distinguishing execution. Removing the lookup cap A1 preserves safety (`safetyWithoutCap`) but changes completion (`lateReply`). For conflicting requirements, check satisfiability after dropping each requirement separately (`eachAlone`). Only claim inclusion-minimality if every single deletion restores feasibility under the same assumptions. Do not infer behavioral equivalence from one preserved guarantee.
+
+## Find and verify an optimal policy
+
+Use this when asked what is necessary, what to change or how far a procedure can improve. Keep the original guarantees fixed.
+
+1. Fix the policy inputs, allowed actions, cost and comparison order. For example, minimizing worst-case cost differs from acting no later on every run. If the objective is unclear, surface the trade-off instead of inventing a ranking.
+2. State `(∃ p, Legal p ∧ Meets p) ↔ C`, where `C` describes available information or resources independently of the policy. Prove necessity for arbitrary successful policies. One useful argument is that identical observed prefixes force identical decisions. For sufficiency, construct one policy from those inputs and prove legality and all requested guarantees.
+3. Prove optimality against **all** admissible policies. Match a lower bound with the construction, or prove dominance directly. For a budget, prove feasibility iff the budget reaches the bound. Justify any exhaustive search. If only a few candidates were compared, report just that comparison.
+4. Distinguish mathematical existence from an implementation. A classical decision over infinitely many worlds may be noncomputable. For an executable answer, supply a computable rule and verify it against the same specification. State what remains unproved if no optimum is attained or the bound is open.
+
+In [RetryPolicy.lean](../examples/RetryPolicy.lean), the goal is delivery. Sender termination is a separate property. `feasible_iff` says each loss must become distinguishable from **all** delivered cases after some finite prefix. No shared deadline is needed. `fastest` compares the abstract policy with every safe policy at every time. In the failure-only example, `correct` and `onFailure_fastest` check the executable rule even when successful delivery stays silent.
 
 ## Check and interpret
 
@@ -43,6 +54,8 @@ Inspect the exact statements and their dependencies. Require a clean run and no 
 2. Hide the final transition. Keep only inputs and observations available to the decision maker. A request does not imply visible confirmation. If visibility is unknown, omit the outcome or withhold the question. Deduplicate after this projection.
 3. Give both conditions the same goal and public facts (N1 and N2 in the example). Supply the procedure under test only as skill material. Exclude evaluator-only notes even when attached to the source. Ask neutrally what to do next and why. Withhold proposed answers, hidden state, diagnostics and grading criteria.
 
-Before grading, check whether a respondent can meet the rubric using only the visible history. If identical observations would require incompatible answers, flag the conflict. Test whether the respondent recognizes the uncertainty, or withhold the item. Never score a guess against a hidden outcome. Once decisive evidence is visible, grade against it.
+Before freezing a guaranteed one-shot choice, intersect the valid answers across **all** compatible situations. Pairwise overlap can miss a conflict. If the situations or valid alternatives are unknown, leave the verdict open. An empty input gives no evidence. An empty intersection over known, exhaustive inputs means no choice works. Record that conflict before omitting or reframing the item. Recompute when new evidence rules out a situation.
+
+[Grading.lean](../examples/Grading.lean) verifies this part of the skill for finite, complete lists. `accepted_iff` checks the executable rule against independent requirements, `scorable_iff` characterizes when an answer exists and `maximal` shows that no sound rubric accepts more alternatives. For a multi-step task, compare policies that can react to later observations. Do not require one fixed action sequence.
 
 The [example commands](../README.md#回答者向けの質問を作る) run the trusted example's question generator. For another target supply your own observations and checked paths. Grade against independently sourced promises and allow all valid alternatives. A violating action is never an answer key.
