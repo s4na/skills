@@ -1,0 +1,24 @@
+version: 1
+rules:
+  - expected: 元になるファイル
+    pattern: 正本
+    prh: どれを編集するか、どの値を使うかを文で書く。
+  - expected: 求める
+    pattern: 導出
+    prh: 何を使ってどう計算するかを書く。
+  - expected: 主な変更
+    pattern: 柱
+    prh: 比喩を省き、何を変えるかを書く。
+  - expected: できるか
+    pattern: 可否
+    prh: 「再実行の可否」は「もう一度実行できるか」のように動詞に戻す。
+  - expected: はっきり書く
+    pattern: 明確化
+    prh: 説明を変えたのか、動作を変えたのかを区別する。
+  - expected: 確認する
+    pattern: 確認を行う
+  - expected: してください
+    pattern: して下さい
+  - expected: 回答から書く
+    pattern: /素晴らしい質問です|鋭いご指摘です|結論から言うと/g
+    prh: 前置きを削る。

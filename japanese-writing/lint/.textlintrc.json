@@ -1,0 +1,13 @@
+{
+  "filters": {
+    "node-types": { "nodeTypes": ["BlockQuote", "CodeBlock", "Code"] }
+  },
+  "rules": {
+    "sentence-length": { "max": 60, "severity": "warning" },
+    "max-ten": { "max": 3, "severity": "warning" },
+    "no-doubled-joshi": { "severity": "warning" },
+    "no-mix-dearu-desumasu": { "severity": "warning" },
+    "ja-no-redundant-expression": { "severity": "warning" },
+    "prh": { "rulePaths": ["./prh.yml"], "severity": "warning" }
+  }
+}
